@@ -1,50 +1,212 @@
-# Welcome to your Expo app 👋
+# React Native Todo App + Node.js + MongoDB Atlas
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Minimal full-stack Todo application.
 
-## Get started
+- **Frontend**: React Native (Expo + Expo Router)
+- **Backend**: Node.js + Express
+- **Database**: MongoDB Atlas (or local MongoDB)
+- **Features**: CRUD only (no auth, no due date, no priority, no realtime)
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## 0) What you need installed in your NEW local folder
 
-2. Start the app
+1. Node.js 20+  
+2. npm 10+  
+3. Git  
+4. Expo Go app in mobile (optional, if testing on phone)
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Check versions:
 
 ```bash
-npm run reset-project
+node -v
+npm -v
+git --version
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 1) Create a fresh folder and clone project
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+mkdir react-native-todo-clean
+cd react-native-todo-clean
+git clone <YOUR_REPO_URL> .
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Install dependencies:
 
-## Join the community
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 2) MongoDB Atlas setup (very detailed)
+
+> You said cluster already exists. Great — use same cluster.
+
+### Step 2.1: Create DB user (username/password)
+
+1. Open MongoDB Atlas dashboard.
+2. Left menu -> **Security** -> **Database Access**.
+3. Click **Add New Database User**.
+4. Authentication Method: **Password**.
+5. Enter:
+   - Username: example `todo_user`
+   - Password: click **Autogenerate Secure Password** (or your own strong password)
+6. Save that password somewhere safe.
+7. Role: **Read and write to any database**.
+8. Click **Add User**.
+
+### Step 2.2: Allow your IP
+
+1. Left menu -> **Security** -> **Network Access**.
+2. Click **Add IP Address**.
+3. For development, choose **Allow Access from Anywhere** (`0.0.0.0/0`).
+   - Later you can restrict for security.
+4. Save.
+
+### Step 2.3: Get connection string
+
+1. Go to **Database** -> your cluster -> **Connect**.
+2. Choose **Drivers**.
+3. Copy the URL similar to:
+
+```txt
+mongodb+srv://<db_username>:<db_password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
+```
+
+4. Replace placeholders:
+   - `<db_username>` => your Atlas DB user
+   - `<db_password>` => your Atlas DB user password
+
+5. Add database name before `?`, like this:
+
+```txt
+mongodb+srv://todo_user:YourPassword@cluster0.xxxxx.mongodb.net/react_native_todo?retryWrites=true&w=majority&appName=Cluster0
+```
+
+---
+
+## 3) Configure environment variables
+
+Create `.env` file from example:
+
+```bash
+cp .env.example .env
+```
+
+Now edit `.env`:
+
+```env
+MONGODB_URI=mongodb+srv://todo_user:YourPassword@cluster0.xxxxx.mongodb.net/react_native_todo?retryWrites=true&w=majority&appName=Cluster0
+PORT=4000
+EXPO_PUBLIC_API_URL=http://localhost:4000/api
+```
+
+### If running mobile app on physical phone
+
+`localhost` phone ki backend ni point cheyyadu. So your laptop LAN IP use cheyyali.
+
+Example:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.1.10:4000/api
+```
+
+How to find LAN IP:
+
+- macOS/Linux: `ifconfig`
+- Windows: `ipconfig`
+
+---
+
+## 4) Run backend
+
+```bash
+npm run server
+```
+
+You should see:
+
+- `MongoDB connected`
+- `Server running on port 4000`
+
+Health check test:
+
+Open browser:
+- `http://localhost:4000/health`
+
+Expected response:
+
+```json
+{"status":"ok"}
+```
+
+---
+
+## 5) Run React Native app
+
+In a new terminal:
+
+```bash
+npm start
+```
+
+Then:
+- Press `a` for Android emulator, OR
+- Press `i` for iOS simulator, OR
+- Scan QR from Expo Go.
+
+---
+
+## 6) CRUD testing checklist
+
+1. Add todo text and tap **Add**.
+2. Verify item appears in list.
+3. Tap todo text -> completed toggles.
+4. Tap **Delete** -> item removed.
+5. Tap **Refresh** -> list reloads from backend.
+
+---
+
+## 7) Common errors and exact fix
+
+### Error: `MongoServerError: bad auth`
+- Wrong username/password in `MONGODB_URI`.
+- Recheck Atlas DB user credentials.
+
+### Error: `not authorized on ...`
+- User role incorrect.
+- Give **Read and write to any database** role.
+
+### Error: `IP not whitelisted`
+- Add IP in Atlas Network Access.
+
+### Error: app cannot fetch todos
+- Backend not running.
+- Wrong `EXPO_PUBLIC_API_URL`.
+- On real phone, use LAN IP, not localhost.
+
+---
+
+## 8) Quick command flow (copy/paste)
+
+```bash
+mkdir react-native-todo-clean
+cd react-native-todo-clean
+git clone <YOUR_REPO_URL> .
+npm install
+cp .env.example .env
+# edit .env with Atlas URI
+npm run server
+# new terminal
+npm start
+```
+
+---
+
+If you want, next I can give you:
+1. **Screenshot-based Atlas guide** (click-by-click), and
+2. A **pre-flight checklist** you can run every time before starting the app.
